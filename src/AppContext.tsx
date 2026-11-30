@@ -1,10 +1,16 @@
 // AppContext.tsx
 import React, { createContext, useState, useContext, useEffect, type ReactNode } from 'react';
+import { connectMqtt, disconnectMqtt } from './mqttService';
 
 // 1. Define the shape of your context value
 interface AppContextType {
+    temp: number;
+    setTemp: (temp: number) => void; // Optional setter for temp
+    humidity: number;
+    setHumidity: (humidity: number) => void; // Optional setter for humidity
     count: number;
     increment: (val: number) => void;
+    setValue: (val: number) => void;
     reset: () => void;
     message: string;
     setMessage: (msg: string) => void;
@@ -26,18 +32,37 @@ interface AppProviderProps {
 
 export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     const [count, setCount] = useState(0);
+    const [temp, setTemp] = useState(25);
+    const [humidity, setHumidity] = useState(50);
     const [message, setMessage] = useState("Hello from AppContext!");
     const [currentDate, setCurrentDate] = useState(new Date());
 
-    let version = '0.0.0'; // Initialize version variable
+    let version = '0.0.0';
     let index = 0;
 
+    // MQTT connect on mount
+    useEffect(() => {
+        const brokerUrl = 'ws://mqtt.igloo15:4503'; // Change to your broker's WebSocket URL
+        const topics = { temp: 'office/temp', humidity: 'office/humidity' };
+        connectMqtt(brokerUrl, topics, (data) => {
+            if (typeof data.temp === 'number') setTemp(data.temp);
+            if (typeof data.humidity === 'number') setHumidity(data.humidity);
+        });
+        return () => disconnectMqtt();
+    }, []);
+
     const increment = (val = 1) => setCount(prevCount => prevCount + val);
+    const setValue = (val: number) => setCount(val);
     const reset = () => setCount(0);
     // The value that will be provided to consuming components
     const contextValue: AppContextType = {
+        temp, // Example static value, replace with actual logic if needed
+        setTemp,
+        humidity, // Example static value, replace with actual logic if needed
+        setHumidity,
         count,
         increment,
+        setValue,
         reset,
         message,
         setMessage,

@@ -1,7 +1,7 @@
 import { type FC, useMemo } from 'react';
 import styles from './FlipDiscClock.module.css';
 import { GRID_ROWS, GRID_COLS_COUNT_FINAL } from '../ClockConfig';
-import type { AppStateProps } from '../AppTypes';
+
 import { useAppContext } from '../AppContext';
 
 interface ClockDigit {
@@ -15,9 +15,9 @@ interface ClockDate {
     numbers: number[][];
 }
 
-interface FlipDiscClockProps {
-    currentDate: Date;
-}
+// interface FlipDiscClockProps {
+//     currentDate: Date;
+// }
 
 /**
  * Programmatically generates the dot pattern for a single character (0-9, '-', '.')
@@ -322,7 +322,7 @@ const FlipDiscClock: FC = () => {
                 )}
 
             </div>
-            <div style={{ marginTop: '10px', fontSize: '1em', fontWeight: 'bold' }}>
+            <div style={{ marginTop: '15px', fontSize: '1.5em', fontWeight: 'bold' }}>
                 {currentDate.toDateString()} - {currentDate.toLocaleTimeString()}
             </div>
         </div>

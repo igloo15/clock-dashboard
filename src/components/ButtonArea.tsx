@@ -4,6 +4,7 @@ import { useAppContext } from '../AppContext';
 
 let fullscreen: boolean = false; // Track fullscreen state
 let countUp = false;
+//let countStartTime = Date.now();
 
 
 const toggleFullscreen = () => {
@@ -28,7 +29,7 @@ const ButtonArea: FC = () => {
 
     const { currentDate, increment, reset } = useAppContext();
 
-    let state = useMemo(() => {
+    useMemo(() => {
         if (countUp) {
             increment(0.05); // Increment by 50ms
         }
@@ -43,6 +44,10 @@ const ButtonArea: FC = () => {
             <div className={styles.buttonAreaControls}>
                 <button onClick={toggleCountUp}>{!countUp ? 'Start' : 'Stop'} Countup</button>
                 <button onClick={reset}>Reset Countup</button>
+                <button onClick={reset}>Set Alarm 15 Minutes</button>
+                <button onClick={reset}>Set Alarm 30 Minutes</button>
+                <button onClick={reset}>Set Alarm 1 Hour</button>
+                <button onClick={reset}>Set Alarm 2 Hours</button>
                 <button onClick={toggleFullscreen}>Toggle Fullscreen</button>
                 <button onClick={refreshWindow}>Refresh Clocks</button>
             </div>
