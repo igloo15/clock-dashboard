@@ -1,54 +1,68 @@
-import { useMemo, type FC } from 'react';
+import { useEffect, useState, type FC } from 'react';
 import styles from './ButtonArea.module.css';
 import { useAppContext } from '../AppContext';
-
-let fullscreen: boolean = false; // Track fullscreen state
-let countUp = false;
-//let countStartTime = Date.now();
-
-
-const toggleFullscreen = () => {
-    if (!fullscreen) {
-        console.log("Entering fullscreen mode");
-        document.documentElement.requestFullscreen();
-    } else {
-        console.log("Exiting fullscreen mode");
-        document.exitFullscreen();
-    }
-    fullscreen = !fullscreen;
-};
 
 const refreshWindow = () => {
     window.location.reload();
 };
-const toggleCountUp = () => {
-    countUp = !countUp;
-}
 
 const ButtonArea: FC = () => {
 
-    const { currentDate, increment, reset } = useAppContext();
+    const { count, increment, reset } = useAppContext();
+    const [countUp, setCountUp] = useState(false);
+    const [alarmAt, setAlarmAt] = useState<number | null>(null);
+    const [fullscreen, setFullscreen] = useState(() => Boolean(document.fullscreenElement));
 
-    useMemo(() => {
-        if (countUp) {
-            increment(0.05); // Increment by 50ms
+    useEffect(() => {
+        if (!countUp) return;
+        const intervalId = window.setInterval(() => increment(0.05), 50);
+        return () => window.clearInterval(intervalId);
+    }, [countUp, increment]);
+
+    useEffect(() => {
+        if (alarmAt !== null && count >= alarmAt) {
+            window.alert('Alarm reached');
+            setAlarmAt(null);
         }
-    }, [currentDate]);
+    }, [alarmAt, count]);
 
+    useEffect(() => {
+        const onFullscreenChange = () => setFullscreen(Boolean(document.fullscreenElement));
+        document.addEventListener('fullscreenchange', onFullscreenChange);
+        return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+    }, []);
 
+    const toggleFullscreen = async () => {
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+        } catch (error) {
+            console.error('Fullscreen request failed:', error);
+        }
+    };
+
+    const setAlarm = (minutes: number) => {
+        setAlarmAt(count + minutes * 60);
+        setCountUp(true);
+    };
+
+    const clearCount = () => {
+        setAlarmAt(null);
+        reset();
+    };
 
 
     return (
         <div className={styles.buttonArea}>
             <h2>Controls</h2>
             <div className={styles.buttonAreaControls}>
-                <button onClick={toggleCountUp}>{!countUp ? 'Start' : 'Stop'} Countup</button>
-                <button onClick={reset}>Reset Countup</button>
-                <button onClick={reset}>Set Alarm 15 Minutes</button>
-                <button onClick={reset}>Set Alarm 30 Minutes</button>
-                <button onClick={reset}>Set Alarm 1 Hour</button>
-                <button onClick={reset}>Set Alarm 2 Hours</button>
-                <button onClick={toggleFullscreen}>Toggle Fullscreen</button>
+                <button onClick={() => setCountUp(value => !value)}>{!countUp ? 'Start' : 'Stop'} Countup</button>
+                <button onClick={clearCount}>Reset Countup</button>
+                <button onClick={() => setAlarm(15)}>Set Alarm 15 Minutes</button>
+                <button onClick={() => setAlarm(30)}>Set Alarm 30 Minutes</button>
+                <button onClick={() => setAlarm(60)}>Set Alarm 1 Hour</button>
+                <button onClick={() => setAlarm(120)}>Set Alarm 2 Hours</button>
+                <button onClick={toggleFullscreen}>{fullscreen ? 'Exit' : 'Enter'} Fullscreen</button>
                 <button onClick={refreshWindow}>Refresh Clocks</button>
             </div>
         </div>

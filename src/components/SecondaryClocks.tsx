@@ -26,8 +26,8 @@ const SecondaryClocks: FC = () => {
                 let timeString = '--:--:--';
                 try {
                     timeString = new Intl.DateTimeFormat('en-US', options).format(currentDate);
-                } catch (e) {
-                    console.error(`Error formatting time for ${label}:`, e);
+                } catch {
+                    console.error(`Error formatting time for ${label}`);
                     timeString = 'Error';
                 }
 

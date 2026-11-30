@@ -26,11 +26,11 @@ const ClockArea: FC = () => {
             <div className={styles.tempHumidity}>
                 <div className={styles.tempHumidityValue}>
                     <h3>Temp</h3>
-                    {temp}
+                    {temp}°
                 </div>
                 <div className={styles.tempHumidityValue}>
                     <h3>Humidity</h3>
-                    {humidity}
+                    {humidity}%
                 </div>
             </div>
         </div>

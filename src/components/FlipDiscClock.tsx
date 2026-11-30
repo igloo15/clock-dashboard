@@ -1,6 +1,6 @@
 import { type FC, useMemo } from 'react';
 import styles from './FlipDiscClock.module.css';
-import { GRID_ROWS, GRID_COLS_COUNT_FINAL } from '../ClockConfig';
+import { GRID_ROWS } from '../ClockConfig';
 
 import { useAppContext } from '../AppContext';
 
@@ -68,8 +68,8 @@ function generateCharacterPattern(char: string, digitWidth: number, digitHeight:
 
     // --- Drawing logic tailored for a 3x5 grid ---
     // (column, row) coordinates
-    let midPoint = Math.floor(digitWidth / 2);
-    let midPointHeight = Math.floor(digitHeight / 2);
+    const midPoint = Math.floor(digitWidth / 2);
+    const midPointHeight = Math.floor(digitHeight / 2);
     switch (char) {
         case '0':
             // Represents a "rounded" 0 for 3x5
@@ -129,6 +129,7 @@ function generateCharacterPattern(char: string, digitWidth: number, digitHeight:
             drawLine(0, digitHeight - 1, digitWidth - 1, digitHeight - 1);
             break;
         case '7':
+            {
             // Simple 7 for 3x5
 
             drawLine(0, 0, digitWidth - 1, 0);
@@ -144,6 +145,7 @@ function generateCharacterPattern(char: string, digitWidth: number, digitHeight:
                 x -= 1; // Move left
             }
             break;
+            }
         case '8':
             // Simple 8 for 3x5
             drawLine(0, 0, digitWidth - 1, 0);
@@ -175,16 +177,15 @@ function generateCharacterPattern(char: string, digitWidth: number, digitHeight:
             break;
         default:
             // Return an empty grid (all '0's) for unsupported characters
-            return Array(digitHeight).fill([0]);
+            return Array.from({ length: digitHeight }, () => Array(digitWidth).fill(0));
     }
-    let newGrid = concat2DArraysByColumn(Array(digitHeight).fill(Array(padding).fill(0)), grid); // Add empty columns on both sides
+    const newGrid = concat2DArraysByColumn(Array.from({ length: digitHeight }, () => Array(padding).fill(0)), grid);
     return newGrid; // Convert grid to array of '1'/'0' strings
 }
 
-const createConfig = (width: number, height: number): Map<String, number[][]> => {
-    const config = new Map<String, number[][]>();
+const createConfig = (width: number, height: number): Map<string, number[][]> => {
+    const config = new Map<string, number[][]>();
 
-    console.log(generateCharacterPattern('2', width, height));
     config.set("0", generateCharacterPattern('0', width, height));
     config.set("1", generateCharacterPattern('1', width, height));
     config.set("2", generateCharacterPattern('2', width, height));
@@ -205,7 +206,7 @@ const timeConfig = createConfig(5, 7);
 const msConfig = createConfig(3, 7);
 
 
-const getDigitPattern = (char: string, config: Map<String, number[][]>): number[][] => {
+const getDigitPattern = (char: string, config: Map<string, number[][]>): number[][] => {
     // Check if the character is a digit or special character
     if (config.has(char)) {
         return config.get(char) || []; // Return the pattern or an empty array if not found
@@ -282,7 +283,7 @@ const FlipDiscClock: FC = () => {
             <div
                 className={styles.flipDotGrid}
                 style={{
-                    gridTemplateColumns: `repeat(${GRID_COLS_COUNT_FINAL}, 1fr)`,
+                    gridTemplateColumns: `repeat(${gridState.numbers[0]?.length ?? 0}, 1fr)`,
                     gridTemplateRows: `repeat(${GRID_ROWS}, 1fr)`,
                 }}
             >
@@ -290,31 +291,12 @@ const FlipDiscClock: FC = () => {
                 {gridState.numbers.map((row, r) =>
                     row.map((shouldBeOn, c) => {
                         // Determine special classes based on position (applied to the cell container)
-                        let isColonDot = false;
-                        let isMsSegment = false;
-
-                        // Check the grid layout map for the type and height at this column (using c)
-                        // for (const [startCol, endCol, type, pWidth, pHeight] of gridLayoutMap) {
-                        //     if (pWidth === -1212) continue; // Skip invalid patterns
-                        //     // Check if the current column falls within the range of this pattern
-                        //     if (c >= startCol && c <= endCol) {
-                        //         if (type === 'colon') isColonDot = true;
-                        //         // Check if it's a digit that uses the smaller (5-row) pattern OR the dot-space
-                        //         if ((type === 'digit' && pHeight === 5) || type === 'dot-space') {
-                        //             isMsSegment = true;
-                        //         }
-                        //         break; // Found the type for this column
-                        //     }
-                        // }
-
                         const cellClasses = [styles.dotCell];
                         if (shouldBeOn === 1) cellClasses.push(styles.isOn); // Use isOn from CSS module
-                        if (isColonDot) cellClasses.push(styles.colonDot); // Use colonDot from CSS module
-                        if (isMsSegment) cellClasses.push(styles.msDot);   // Use msDot from CSS module
 
 
                         return (
-                            <div key={`${r}-${c}`} className={cellClasses.join(' ')}>
+                                <div key={`${r}-${c}`} className={cellClasses.join(' ')} aria-hidden="true">
                                 <div className={styles.disc}></div>
                             </div>
                         );
@@ -322,7 +304,7 @@ const FlipDiscClock: FC = () => {
                 )}
 
             </div>
-            <div style={{ marginTop: '15px', fontSize: '1.5em', fontWeight: 'bold' }}>
+            <div role="timer" aria-label={`Current local time: ${gridState.timeString}`} style={{ marginTop: '15px', fontSize: '1.5em', fontWeight: 'bold' }}>
                 {currentDate.toDateString()} - {currentDate.toLocaleTimeString()}
             </div>
         </div>

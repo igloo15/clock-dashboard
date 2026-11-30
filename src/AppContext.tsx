@@ -1,21 +1,16 @@
+/* eslint-disable react-refresh/only-export-components */
 // AppContext.tsx
-import React, { createContext, useState, useContext, useEffect, type ReactNode } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, type ReactNode } from 'react';
 import { connectMqtt, disconnectMqtt } from './mqttService';
 
 // 1. Define the shape of your context value
 interface AppContextType {
     temp: number;
-    setTemp: (temp: number) => void; // Optional setter for temp
     humidity: number;
-    setHumidity: (humidity: number) => void; // Optional setter for humidity
     count: number;
     increment: (val: number) => void;
-    setValue: (val: number) => void;
     reset: () => void;
-    message: string;
-    setMessage: (msg: string) => void;
     currentDate: Date;
-    setDate: (date: Date) => void;
 }
 
 // 2. Create the Context object
@@ -34,85 +29,64 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     const [count, setCount] = useState(0);
     const [temp, setTemp] = useState(25);
     const [humidity, setHumidity] = useState(50);
-    const [message, setMessage] = useState("Hello from AppContext!");
     const [currentDate, setCurrentDate] = useState(new Date());
-
-    let version = '0.0.0';
-    let index = 0;
 
     // MQTT connect on mount
     useEffect(() => {
-        const brokerUrl = 'ws://mqtt.igloo15:4503'; // Change to your broker's WebSocket URL
-        const topics = { temp: 'office/temp', humidity: 'office/humidity' };
+        const brokerUrl = import.meta.env.VITE_MQTT_URL ?? 'ws://mqtt.igloo15:4503';
+        const topics = {
+            temp: import.meta.env.VITE_MQTT_TEMP_TOPIC ?? 'office/temp',
+            humidity: import.meta.env.VITE_MQTT_HUMIDITY_TOPIC ?? 'office/humidity',
+        };
         connectMqtt(brokerUrl, topics, (data) => {
-            if (typeof data.temp === 'number') setTemp(data.temp);
-            if (typeof data.humidity === 'number') setHumidity(data.humidity);
+            if (typeof data.temp === 'number' && Number.isFinite(data.temp)) setTemp(data.temp);
+            if (typeof data.humidity === 'number' && Number.isFinite(data.humidity)) setHumidity(data.humidity);
         });
         return () => disconnectMqtt();
     }, []);
 
-    const increment = (val = 1) => setCount(prevCount => prevCount + val);
-    const setValue = (val: number) => setCount(val);
-    const reset = () => setCount(0);
+    const increment = useCallback((val = 1) => setCount(prevCount => prevCount + val), []);
+    const reset = useCallback(() => setCount(0), []);
     // The value that will be provided to consuming components
     const contextValue: AppContextType = {
         temp, // Example static value, replace with actual logic if needed
-        setTemp,
         humidity, // Example static value, replace with actual logic if needed
-        setHumidity,
         count,
         increment,
-        setValue,
         reset,
-        message,
-        setMessage,
         currentDate,
-        setDate: setCurrentDate
     };
 
     useEffect(() => {
-        // Update the date every 50ms for smooth millisecond flip
-        const intervalId = setInterval(() => {
-            contextValue.setDate(new Date());// Trigger a re-render with the updated appState
-            index++;
-            if (index % 100 === 0) {
-                index = 0; // Reset count every 5 seconds (100 * 50ms)
-                fetch('./version.json').then(response => {
-                    if (!response.ok) {
-                        console.error('Failed to fetch version.json');
-                        return;
-                    }
-                    const contentType = response.headers.get('content-type');
+        let version: string | undefined;
+        let requestInFlight = false;
 
-                    if (contentType && contentType.includes('application/json')) {
-                        return response.json();
-                    }
-                    console.error('Response to fetch is not json');
-                    return;
-
-                }).then(data => {
-                    if (data && data.version) {
-                        if (version === '0.0.0') {
-                            version = data.version; // Set initial version
-                        } else if (data.version !== version) {
-                            fetch(window.location.href, {
-                                cache: 'no-cache',
-                                headers: {
-                                    'Cache-Control': 'no-cache'
-                                }
-                            }).then(() => {
-                                window.location.reload();
-                            });
-
-                        }
-                    }
-                });
+        const checkVersion = async () => {
+            if (requestInFlight) return;
+            requestInFlight = true;
+            try {
+                const response = await fetch('/version.json', { cache: 'no-cache' });
+                if (!response.ok) return;
+                const data: unknown = await response.json();
+                if (!data || typeof data !== 'object' || !('version' in data) || typeof data.version !== 'string') return;
+                if (version && data.version !== version) window.location.reload();
+                version = data.version;
+            } catch (error) {
+                console.error('Failed to check application version:', error);
+            } finally {
+                requestInFlight = false;
             }
+        };
 
+        void checkVersion();
+        const intervalId = window.setInterval(() => void checkVersion(), 5000);
+        return () => window.clearInterval(intervalId);
+    }, []);
 
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            setCurrentDate(new Date());
         }, 50);
-
-        // Cleanup function to clear the interval when the component unmounts
         return () => clearInterval(intervalId);
     }, []);
 

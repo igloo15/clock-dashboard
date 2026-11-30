@@ -11,11 +11,17 @@ export function connectMqtt(brokerUrl: string, topics: { temp: string; humidity:
     client = mqtt.connect(brokerUrl);
 
     client.on('connect', () => {
-        client?.subscribe([topics.temp, topics.humidity]);
+        client?.subscribe([topics.temp, topics.humidity], (error) => {
+            if (error) console.error('MQTT subscription failed:', error);
+        });
     });
+
+    client.on('error', (error) => console.error('MQTT connection error:', error));
+    client.on('close', () => { client = null; });
 
     client.on('message', (topic, message) => {
         const value = parseFloat(message.toString());
+        if (!Number.isFinite(value)) return;
         if (topic === topics.temp) {
             onData({ temp: value });
         } else if (topic === topics.humidity) {
