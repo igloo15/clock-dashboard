@@ -1,0 +1,5 @@
+{
+  "mqttUrl": "ws://mqtt.igloo15:4503",
+  "mqttTempTopic": "office/temp",
+  "mqttHumidityTopic": "office/humidity"
+}

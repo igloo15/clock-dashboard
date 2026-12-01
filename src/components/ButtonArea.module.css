@@ -1,72 +1,9 @@
-.buttonAreaControls {
-    width: 100%;
-    min-width: 200px;
-
-
-    padding: 20px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    color: #bbbbbb;
-    /* Text color for the title/labels */
-}
-
-.buttonArea {
-    width: 25%;
-    min-width: 200px;
-    background-color: #2a2a4a;
-    border-left: 1px solid #555;
-    padding-top: 20px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-
-
-    align-items: center;
-    gap: 15px;
-    color: #bbbbbb;
-    /* Text color for the title/labels */
-}
-
-.buttonArea h2 {
-    margin-top: 0;
-    color: #00aaff;
-    font-size: 1.4em;
-    /* Adjust title size */
-}
-
-.buttonArea button {
-    padding: 10px 15px;
-    background-color: #00aaff;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 1em;
-    transition: background-color 0.3s ease;
-    width: 100%;
-    height: 75px;
-    /* Make buttons fill the area */
-    max-width: 150px;
-    /* Limit button width */
-    text-align: center;
-}
-
-.buttonArea button:hover {
-    background-color: #007bb5;
-}
-
-@media (max-width: 1000px) {
-    .buttonArea {
-        width: 100%;
-        min-width: unset;
-        border-left: none;
-        border-top: 1px solid #555;
-        padding-top: 30px;
-    }
-}
+.buttonArea { min-width: 0; margin-top: 20px; padding-top: 16px; border-top: 1px solid #354039; color: #dce2d0; }
+.buttonArea h2 { margin: 0 0 14px; color: #b7c65b; font: 600 13px 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
+.buttonAreaControls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.buttonArea button { width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid #3b493f; border-radius: 2px; background: #252f29; color: #dce2d0; cursor: pointer; font: 13px 'DM Mono', monospace; text-align: left; transition: background .15s, border-color .15s; }
+.buttonArea button:hover, .buttonArea button:focus-visible { border-color: #d9e66c; background: #303b31; outline: none; }
+.buttonArea button.active { border-color: #d9e66c; background: #d9e66c; color: #172015; }
+@media (max-width: 1000px) { .buttonAreaControls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .buttonAreaControls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .buttonAreaControls { grid-template-columns: 1fr; } }

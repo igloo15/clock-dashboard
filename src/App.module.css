@@ -1,26 +1,20 @@
 .contentWrapper {
-  display: flex;
-  width: 100%;
-  max-width: 1900px;
-  margin: 0 auto;
+  width: min(1500px, 100%);
   min-height: 650px;
-  gap: 40px;
-  box-sizing: border-box;
-  padding: 0 20px;
-  flex-wrap: wrap;
+  margin: 0 auto;
+  padding: 22px 54px;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #354039;
 }
+.topbar { width: min(1900px, 100%); height: 58px; margin: 0 auto; padding: 0 54px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #354039; }
+.brand { color: #f3f5ec; font: 700 16px 'DM Mono', monospace; letter-spacing: .08em; }
+.nav { display: flex; gap: 22px; color: #89967e; font: 13px 'DM Mono', monospace; letter-spacing: .08em; }
+.status { color: #d9e66c; font: 13px 'DM Mono', monospace; letter-spacing: .08em; white-space: nowrap; }
+.status span { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #d9e66c; }
+.offline { color: #d47a62; }.offline span { background: #d47a62; }.online { color: #d9e66c; }
 
 @media (max-width: 1000px) {
-  .contentWrapper {
-    flex-direction: column;
-    gap: 30px;
-    padding: 0 10px;
-    min-height: unset;
-  }
-}
-
-@media (max-width: 480px) {
-  .contentWrapper {
-    padding: 0 5px;
-  }
+  .topbar { padding: 0 18px; }.nav { display: none; }
+  .contentWrapper { padding: 18px; }
 }

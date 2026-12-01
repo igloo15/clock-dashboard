@@ -2,6 +2,7 @@
 // AppContext.tsx
 import React, { createContext, useState, useContext, useEffect, useCallback, type ReactNode } from 'react';
 import { connectMqtt, disconnectMqtt } from './mqttService';
+import type { RuntimeConfig } from './runtimeConfig';
 
 // 1. Define the shape of your context value
 interface AppContextType {
@@ -11,6 +12,9 @@ interface AppContextType {
     increment: (val: number) => void;
     reset: () => void;
     currentDate: Date;
+    mqttConnected: boolean;
+    lastSensorAt: number | null;
+    clockPrecisionMs: number;
 }
 
 // 2. Create the Context object
@@ -22,25 +26,36 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 // 3. Create the Provider component
 interface AppProviderProps {
     children: ReactNode; // ReactNode type for children prop
+    config: RuntimeConfig;
 }
 
 
-export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
+export const AppProvider: React.FC<AppProviderProps> = ({ children, config }) => {
     const [count, setCount] = useState(0);
     const [temp, setTemp] = useState(25);
     const [humidity, setHumidity] = useState(50);
     const [currentDate, setCurrentDate] = useState(new Date());
+    const [mqttConnected, setMqttConnected] = useState(false);
+    const [lastSensorAt, setLastSensorAt] = useState<number | null>(null);
+    const [clockPrecisionMs, setClockPrecisionMs] = useState(0);
 
     // MQTT connect on mount
     useEffect(() => {
-        const brokerUrl = import.meta.env.VITE_MQTT_URL ?? 'ws://mqtt.igloo15:4503';
         const topics = {
-            temp: import.meta.env.VITE_MQTT_TEMP_TOPIC ?? 'office/temp',
-            humidity: import.meta.env.VITE_MQTT_HUMIDITY_TOPIC ?? 'office/humidity',
+            temp: config.mqttTempTopic,
+            humidity: config.mqttHumidityTopic,
         };
-        connectMqtt(brokerUrl, topics, (data) => {
-            if (typeof data.temp === 'number' && Number.isFinite(data.temp)) setTemp(data.temp);
-            if (typeof data.humidity === 'number' && Number.isFinite(data.humidity)) setHumidity(data.humidity);
+        connectMqtt(config.mqttUrl, topics, (data) => {
+            let receivedSensorData = false;
+            if (typeof data.temp === 'number' && Number.isFinite(data.temp)) { setTemp(data.temp); receivedSensorData = true; }
+            if (typeof data.humidity === 'number' && Number.isFinite(data.humidity)) { setHumidity(data.humidity); receivedSensorData = true; }
+            if (receivedSensorData) {
+                setLastSensorAt(Date.now());
+                console.info('[MQTT] Sensor data received');
+            }
+        }, (connected) => {
+            setMqttConnected(connected);
+            console.info(`[MQTT] Application status: ${connected ? 'connected' : 'offline'}`);
         });
         return () => disconnectMqtt();
     }, []);
@@ -55,6 +70,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         increment,
         reset,
         currentDate,
+        mqttConnected,
+        lastSensorAt,
+        clockPrecisionMs,
     };
 
     useEffect(() => {
@@ -81,10 +99,14 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         void checkVersion();
         const intervalId = window.setInterval(() => void checkVersion(), 5000);
         return () => window.clearInterval(intervalId);
-    }, []);
+    }, [config]);
 
     useEffect(() => {
+        let previous = performance.now();
         const intervalId = setInterval(() => {
+            const now = performance.now();
+            setClockPrecisionMs(Math.round(now - previous));
+            previous = now;
             setCurrentDate(new Date());
         }, 50);
         return () => clearInterval(intervalId);

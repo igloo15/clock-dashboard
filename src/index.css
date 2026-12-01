@@ -1,31 +1,7 @@
-#root {
-  width: 100%;
-  height: 100%;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600;700&display=swap');
 
-body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Arial', sans-serif;
-  background-color: #1a1a2e;
-  /* Dark background */
-  color: #e0e0e0;
-  /* Light text */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  min-height: 100vh;
-  overflow-x: hidden;
-  padding-top: 30px;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-}
-
-h1 {
-  color: #00aaff;
-  /* Accent color */
-  margin-bottom: 30px;
-  text-shadow: 0 0 8px rgba(0, 170, 255, 0.5);
-}
+:root { font-family: 'DM Sans', sans-serif; color: #f3f5ec; background: #101514; }
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; min-height: 100%; }
+body { margin: 0; min-width: 320px; background: #101514; color: #f3f5ec; }
+button { font: inherit; }
